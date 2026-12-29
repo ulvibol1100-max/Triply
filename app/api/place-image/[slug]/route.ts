@@ -31,7 +31,7 @@ async function findPlaceImage(slug: string) {
   });
   if (!response.ok) throw new Error(`Wikipedia image lookup failed: ${response.status}`);
 
-  const result = await response.json() as WikiSearchResponse;
+  const result = (await response.json()) as WikiSearchResponse;
   const page = result.query?.pages?.find((candidate) => candidate.thumbnail?.source);
   if (!page?.thumbnail?.source) return null;
 

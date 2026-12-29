@@ -29,12 +29,15 @@ export function DestinationImage({
       setLoadPhoto(true);
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setLoadPhoto(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: "200px" });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setLoadPhoto(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" },
+    );
     observer.observe(container);
     return () => observer.disconnect();
   }, []);
@@ -50,7 +53,9 @@ export function DestinationImage({
         setSource(result.source);
       })
       .catch(() => undefined);
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [destination.slug, loadPhoto]);
 
   return (
@@ -64,7 +69,16 @@ export function DestinationImage({
         onError={() => setSrc(fallback)}
         className={className}
       />
-      {source && <a href={source} target="_blank" rel="noreferrer" className="absolute bottom-2 right-2 z-10 rounded bg-black/55 px-2 py-1 text-[9px] font-semibold text-white/90">Photo source</a>}
+      {source && (
+        <a
+          href={source}
+          target="_blank"
+          rel="noreferrer"
+          className="absolute bottom-2 right-2 z-10 rounded bg-black/55 px-2 py-1 text-[9px] font-semibold text-white/90"
+        >
+          Photo source
+        </a>
+      )}
     </div>
   );
 }

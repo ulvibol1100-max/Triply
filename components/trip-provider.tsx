@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export type TripActivity = {
   id: string;
@@ -55,18 +48,36 @@ const TripContext = createContext<TripContextValue | null>(null);
 function isTrip(value: unknown): value is Trip {
   if (!value || typeof value !== "object") return false;
   const trip = value as Record<string, unknown>;
-  return typeof trip.id === "string"
-    && typeof trip.title === "string"
-    && typeof trip.destination === "string"
-    && typeof trip.startDate === "string"
-    && typeof trip.endDate === "string"
-    && typeof trip.travelers === "number"
-    && typeof trip.budget === "number"
-    && ["Draft", "Upcoming", "Ongoing", "Completed"].includes(String(trip.status))
-    && Array.isArray(trip.activities)
-    && trip.activities.every((item) => item && typeof item.id === "string" && typeof item.title === "string" && typeof item.time === "string" && typeof item.category === "string" && typeof item.cost === "number")
-    && Array.isArray(trip.expenses)
-    && trip.expenses.every((item) => item && typeof item.id === "string" && typeof item.title === "string" && typeof item.category === "string" && typeof item.amount === "number" && typeof item.date === "string");
+  return (
+    typeof trip.id === "string" &&
+    typeof trip.title === "string" &&
+    typeof trip.destination === "string" &&
+    typeof trip.startDate === "string" &&
+    typeof trip.endDate === "string" &&
+    typeof trip.travelers === "number" &&
+    typeof trip.budget === "number" &&
+    ["Draft", "Upcoming", "Ongoing", "Completed"].includes(String(trip.status)) &&
+    Array.isArray(trip.activities) &&
+    trip.activities.every(
+      (item) =>
+        item &&
+        typeof item.id === "string" &&
+        typeof item.title === "string" &&
+        typeof item.time === "string" &&
+        typeof item.category === "string" &&
+        typeof item.cost === "number",
+    ) &&
+    Array.isArray(trip.expenses) &&
+    trip.expenses.every(
+      (item) =>
+        item &&
+        typeof item.id === "string" &&
+        typeof item.title === "string" &&
+        typeof item.category === "string" &&
+        typeof item.amount === "number" &&
+        typeof item.date === "string",
+    )
+  );
 }
 
 function persistTrips(trips: Trip[]) {
@@ -99,13 +110,19 @@ export function TripProvider({ children }: { children: React.ReactNode }) {
     if (ready) persistTrips(trips);
   }, [trips, ready]);
 
-  const createTrip = useCallback((input: Omit<Trip, "id" | "status" | "activities" | "expenses">) => {
-    const id = crypto.randomUUID();
-    setTrips((current) => {
-      return [...current, { ...input, id, status: "Upcoming" as const, activities: [], expenses: [] }];
-    });
-    return id;
-  }, []);
+  const createTrip = useCallback(
+    (input: Omit<Trip, "id" | "status" | "activities" | "expenses">) => {
+      const id = crypto.randomUUID();
+      setTrips((current) => {
+        return [
+          ...current,
+          { ...input, id, status: "Upcoming" as const, activities: [], expenses: [] },
+        ];
+      });
+      return id;
+    },
+    [],
+  );
 
   const deleteTrip = useCallback((id: string) => {
     setTrips((current) => {
@@ -116,30 +133,56 @@ export function TripProvider({ children }: { children: React.ReactNode }) {
   const addActivity = useCallback((tripId: string, activity: Omit<TripActivity, "id">) => {
     const id = crypto.randomUUID();
     setTrips((current) => {
-      return current.map((trip) => trip.id === tripId ? { ...trip, activities: [...trip.activities, { ...activity, id }] } : trip);
+      return current.map((trip) =>
+        trip.id === tripId
+          ? { ...trip, activities: [...trip.activities, { ...activity, id }] }
+          : trip,
+      );
     });
   }, []);
 
   const deleteActivity = useCallback((tripId: string, activityId: string) => {
     setTrips((current) => {
-      return current.map((trip) => trip.id === tripId ? { ...trip, activities: trip.activities.filter((item) => item.id !== activityId) } : trip);
+      return current.map((trip) =>
+        trip.id === tripId
+          ? { ...trip, activities: trip.activities.filter((item) => item.id !== activityId) }
+          : trip,
+      );
     });
   }, []);
 
   const addExpense = useCallback((tripId: string, expense: Omit<TripExpense, "id">) => {
     const id = crypto.randomUUID();
     setTrips((current) => {
-      return current.map((trip) => trip.id === tripId ? { ...trip, expenses: [...trip.expenses, { ...expense, id }] } : trip);
+      return current.map((trip) =>
+        trip.id === tripId ? { ...trip, expenses: [...trip.expenses, { ...expense, id }] } : trip,
+      );
     });
   }, []);
 
   const deleteExpense = useCallback((tripId: string, expenseId: string) => {
     setTrips((current) => {
-      return current.map((trip) => trip.id === tripId ? { ...trip, expenses: trip.expenses.filter((item) => item.id !== expenseId) } : trip);
+      return current.map((trip) =>
+        trip.id === tripId
+          ? { ...trip, expenses: trip.expenses.filter((item) => item.id !== expenseId) }
+          : trip,
+      );
     });
   }, []);
 
-  const value = useMemo(() => ({ trips, ready, createTrip, deleteTrip, addActivity, deleteActivity, addExpense, deleteExpense }), [trips, ready, createTrip, deleteTrip, addActivity, deleteActivity, addExpense, deleteExpense]);
+  const value = useMemo(
+    () => ({
+      trips,
+      ready,
+      createTrip,
+      deleteTrip,
+      addActivity,
+      deleteActivity,
+      addExpense,
+      deleteExpense,
+    }),
+    [trips, ready, createTrip, deleteTrip, addActivity, deleteActivity, addExpense, deleteExpense],
+  );
   return <TripContext.Provider value={value}>{children}</TripContext.Provider>;
 }
 

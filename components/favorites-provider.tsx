@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 type FavoritesContextValue = {
   favorites: string[];
@@ -47,9 +40,7 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
 
   const toggleFavorite = useCallback((slug: string) => {
     setFavorites((current) => {
-      return current.includes(slug)
-        ? current.filter((item) => item !== slug)
-        : [...current, slug];
+      return current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug];
     });
   }, []);
 

@@ -1,0 +1,10 @@
+.next/
+.open-next/
+.wrangler/
+node_modules/
+out/
+build/
+coverage/
+package-lock.json
+tsconfig.tsbuildinfo
+cloudflare-env.d.ts

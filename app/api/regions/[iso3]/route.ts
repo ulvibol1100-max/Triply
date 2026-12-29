@@ -84,35 +84,58 @@ function simplifyGeometry(geometry: MapGeometry): MapGeometry {
 export async function GET(_request: Request, { params }: { params: Promise<{ iso3: string }> }) {
   const { iso3 } = await params;
   if (!/^[A-Z]{3}$/.test(iso3)) {
-    return NextResponse.json({ error: "Country code must be a three-letter ISO code." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Country code must be a three-letter ISO code." },
+      { status: 400 },
+    );
   }
 
   try {
-    const metadataResponse = await fetch(`https://www.geoboundaries.org/api/current/gbOpen/${iso3}/ADM1/`, {
-      next: { revalidate: 86400 },
-    });
+    const metadataResponse = await fetch(
+      `https://www.geoboundaries.org/api/current/gbOpen/${iso3}/ADM1/`,
+      {
+        next: { revalidate: 86400 },
+      },
+    );
     if (metadataResponse.status === 404) {
-      return NextResponse.json({ error: "Province boundaries are not available for this country." }, { status: 404 });
+      return NextResponse.json(
+        { error: "Province boundaries are not available for this country." },
+        { status: 404 },
+      );
     }
-    if (!metadataResponse.ok) throw new Error(`geoBoundaries metadata request failed with status ${metadataResponse.status}`);
+    if (!metadataResponse.ok)
+      throw new Error(
+        `geoBoundaries metadata request failed with status ${metadataResponse.status}`,
+      );
 
-    const metadata = await metadataResponse.json() as BoundaryMetadata;
+    const metadata = (await metadataResponse.json()) as BoundaryMetadata;
     if (!metadata.simplifiedGeometryGeoJSON || !metadata.boundaryName) {
-      return NextResponse.json({ error: "Province boundary data is not available for this country." }, { status: 404 });
+      return NextResponse.json(
+        { error: "Province boundary data is not available for this country." },
+        { status: 404 },
+      );
     }
-    const countryName = worldCountries.find((country) => country.code === iso3)?.name ?? metadata.boundaryName;
+    const countryName =
+      worldCountries.find((country) => country.code === iso3)?.name ?? metadata.boundaryName;
 
     const dataUrl = new URL(metadata.simplifiedGeometryGeoJSON);
     if (dataUrl.protocol !== "https:" || dataUrl.hostname !== "www.geoboundaries.org") {
       throw new Error("geoBoundaries returned an unexpected province data URL");
     }
     const boundaryResponse = await fetch(dataUrl, { next: { revalidate: 86400 } });
-    if (!boundaryResponse.ok) throw new Error(`Province boundary download failed with status ${boundaryResponse.status}`);
+    if (!boundaryResponse.ok)
+      throw new Error(`Province boundary download failed with status ${boundaryResponse.status}`);
 
-    const collection = await boundaryResponse.json() as RegionFeatureCollection;
+    const collection = (await boundaryResponse.json()) as RegionFeatureCollection;
     const features: ProvinceFeature[] = (collection.features ?? [])
-      .filter((feature): feature is RegionFeature & { geometry: MapGeometry; properties: { shapeName: string; shapeISO: string } } =>
-        Boolean(feature.geometry && feature.properties?.shapeName && feature.properties.shapeISO),
+      .filter(
+        (
+          feature,
+        ): feature is RegionFeature & {
+          geometry: MapGeometry;
+          properties: { shapeName: string; shapeISO: string };
+        } =>
+          Boolean(feature.geometry && feature.properties?.shapeName && feature.properties.shapeISO),
       )
       .map((feature) => ({
         type: "Feature",
@@ -125,7 +148,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ iso
       }));
 
     if (!features.length) {
-      return NextResponse.json({ error: "No province boundaries were found for this country." }, { status: 404 });
+      return NextResponse.json(
+        { error: "No province boundaries were found for this country." },
+        { status: 404 },
+      );
     }
 
     const result: ProvinceFeatureCollection = { type: "FeatureCollection", features };
@@ -134,6 +160,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ iso
     });
   } catch (error) {
     console.error(`Failed to retrieve ${iso3} province boundaries from geoBoundaries.`, error);
-    return NextResponse.json({ error: "Province boundaries could not be retrieved." }, { status: 502 });
+    return NextResponse.json(
+      { error: "Province boundaries could not be retrieved." },
+      { status: 502 },
+    );
   }
 }

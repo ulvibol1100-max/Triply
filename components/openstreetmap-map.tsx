@@ -29,9 +29,11 @@ type CountryFeature = {
   geometry: GeoJsonObject;
 };
 
-const countryFeatures = [...new Map(
-  (countryMap.features as CountryFeature[]).map((feature) => [feature.properties.code, feature]),
-).values()];
+const countryFeatures = [
+  ...new Map(
+    (countryMap.features as CountryFeature[]).map((feature) => [feature.properties.code, feature]),
+  ).values(),
+];
 
 type MapViewportProps = {
   selectedCountry: string;
@@ -40,18 +42,29 @@ type MapViewportProps = {
   provinceFeatures: ProvinceFeature[];
 };
 
-function MapViewport({ selectedCountry, selectedPlaceSlug, selectedRegionCode, provinceFeatures }: MapViewportProps) {
+function MapViewport({
+  selectedCountry,
+  selectedPlaceSlug,
+  selectedRegionCode,
+  provinceFeatures,
+}: MapViewportProps) {
   const map = useMap();
 
   useEffect(() => {
-    const selectedPlace = allDestinations.find((destination) => destination.slug === selectedPlaceSlug);
+    const selectedPlace = allDestinations.find(
+      (destination) => destination.slug === selectedPlaceSlug,
+    );
     if (selectedPlace) {
-      map.flyTo([selectedPlace.latitude, selectedPlace.longitude], Math.max(map.getZoom(), 12), { duration: 0.6 });
+      map.flyTo([selectedPlace.latitude, selectedPlace.longitude], Math.max(map.getZoom(), 12), {
+        duration: 0.6,
+      });
       return;
     }
 
     if (selectedRegionCode) {
-      const selectedRegion = provinceFeatures.find((feature) => feature.properties.code === selectedRegionCode);
+      const selectedRegion = provinceFeatures.find(
+        (feature) => feature.properties.code === selectedRegionCode,
+      );
       if (selectedRegion) {
         const bounds = geoJSON(selectedRegion).getBounds();
         if (bounds.isValid()) {
@@ -62,7 +75,9 @@ function MapViewport({ selectedCountry, selectedPlaceSlug, selectedRegionCode, p
     }
 
     if (selectedCountry !== "Any country") {
-      const selectedFeature = countryFeatures.find((feature) => feature.properties.name === selectedCountry);
+      const selectedFeature = countryFeatures.find(
+        (feature) => feature.properties.name === selectedCountry,
+      );
       if (selectedFeature) {
         const bounds = geoJSON(selectedFeature).getBounds();
         if (bounds.isValid()) {
@@ -107,18 +122,21 @@ export function OpenStreetMapMap({
         return;
       }
       setProvinceFeatures(result.features);
-      if (!result.features.length) setProvinceError(`No province boundaries were found for ${selectedCountry}.`);
+      if (!result.features.length)
+        setProvinceError(`No province boundaries were found for ${selectedCountry}.`);
     });
 
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [selectedCountry]);
 
   const activeProvinceFeatures = useMemo(
     () => provinceFeatures.filter((feature) => feature.properties.country === selectedCountry),
     [provinceFeatures, selectedCountry],
   );
-  const activeCountryPlaces = allDestinations.filter((destination) =>
-    selectedCountry !== "Any country" && destination.country === selectedCountry,
+  const activeCountryPlaces = allDestinations.filter(
+    (destination) => selectedCountry !== "Any country" && destination.country === selectedCountry,
   );
 
   return (
@@ -128,7 +146,10 @@ export function OpenStreetMapMap({
         zoom={2}
         minZoom={2}
         maxZoom={19}
-        maxBounds={[[-85, -180], [85, 180]]}
+        maxBounds={[
+          [-85, -180],
+          [85, 180],
+        ]}
         scrollWheelZoom={false}
         zoomControl={false}
         className="h-full w-full bg-[#e8eef0]"
@@ -138,7 +159,10 @@ export function OpenStreetMapMap({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
           noWrap
-          bounds={[[-85, -180], [85, 180]]}
+          bounds={[
+            [-85, -180],
+            [85, 180],
+          ]}
         />
         <ZoomControl position="topright" />
         {countryFeatures.map((feature) => {
@@ -180,7 +204,12 @@ export function OpenStreetMapMap({
               data={feature as GeoJsonObject}
               style={style}
               eventHandlers={{
-                click: () => onRegionSelect(feature.properties.country, feature.properties.code, feature.properties.name),
+                click: () =>
+                  onRegionSelect(
+                    feature.properties.country,
+                    feature.properties.code,
+                    feature.properties.name,
+                  ),
               }}
             />
           );
@@ -220,7 +249,10 @@ export function OpenStreetMapMap({
         Province data: geoBoundaries · CC BY 4.0
       </div>
       {provinceError && (
-        <div role="alert" className="absolute left-3 top-3 z-[1000] rounded-sm bg-white/95 px-3 py-2 text-[10px] text-[#65756f] shadow-sm sm:left-5 sm:top-5">
+        <div
+          role="alert"
+          className="absolute left-3 top-3 z-[1000] rounded-sm bg-white/95 px-3 py-2 text-[10px] text-[#65756f] shadow-sm sm:left-5 sm:top-5"
+        >
           {provinceError}
         </div>
       )}

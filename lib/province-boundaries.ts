@@ -34,7 +34,7 @@ export function loadProvinceBoundaries(countryCode: string) {
       if (!response.ok) {
         let message = `Province map request failed with status ${response.status}`;
         try {
-          const result = await response.json() as { error?: string };
+          const result = (await response.json()) as { error?: string };
           message = result.error ?? message;
         } catch {
           message = `Province map request failed with status ${response.status}`;

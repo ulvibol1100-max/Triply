@@ -24,9 +24,7 @@ export const metadata: Metadata = {
     "Find the places that move you, then bring every detail of your next journey together with Triply.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${manrope.variable} ${playfair.variable}`}>
       <body>
