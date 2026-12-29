@@ -1,12 +1,12 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
+  "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "triply",
-  "main": ".open-next/worker.js",
+  "main": "../.open-next/worker.js",
   "upload_source_maps": true,
   "compatibility_date": "2026-11-26",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
-    "directory": ".open-next/assets",
+    "directory": "../.open-next/assets",
     "binding": "ASSETS",
   },
   "observability": {
